@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link rel="icon" href="/wordle-rivals/icon.svg" />
+    <script>
+      let theme = "system";
+      try {
+        theme = JSON.parse(localStorage.options || "{}").theme || "system";
+      } catch {}
+      const dark =
+        theme === "dark" ||
+        (theme === "system" &&
+          matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+    </script>
+    <style>html[data-theme=dark]{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;background-color:#080f2b}html[data-theme=light]{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;background-color:#fff3df}</style>
+    <title>WORDLE RIVALS</title>
+    <script type="module" crossorigin src="/wordle-rivals/assets/index-L2yZSowd.js"></script>
+    <link rel="modulepreload" crossorigin href="/wordle-rivals/assets/model-DnZGoOlx.js">
+    <link rel="stylesheet" crossorigin href="/wordle-rivals/assets/index-DnfrelSQ.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
