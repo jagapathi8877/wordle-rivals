@@ -1,0 +1,37 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { newSolo, publicSolo, soloAction } from "../server/solo.ts";
+test("solo hides the answer, rejects invalid and duplicate guesses, allows unlimited time", () => {
+  const s = newSolo(1000);
+  s.grid.answer = "PLANT";
+  assert.equal(publicSolo(s).grid.answer, "");
+  assert.throws(() => soloAction(s, "guess", "ZZZZZ", 12345));
+  soloAction(s, "guess", "CRANE", 1000000);
+  assert.throws(() => soloAction(s, "guess", "CRANE", 1100000));
+  assert.equal(s.grid.rows.length, 1);
+  assert.deepEqual(s.grid.rows[0].marks, [0, 0, 2, 2, 0]);
+  assert.equal(s.ended, 0);
+});
+test("solo win on sixth row, streak, replay, surrender and loss", () => {
+  const s = newSolo(1000);
+  const guesses = ["CRANE", "TRAIL", "STEAM", "LIGHT", "HORSE", "APPLE"];
+  s.grid.answer = "PLANT";
+  for (const word of guesses.slice(0, 5)) soloAction(s, "guess", word, 2000);
+  soloAction(s, "guess", "PLANT", 5000);
+  assert.equal(s.grid.state, "solved");
+  assert.equal(s.ended, 5000);
+  assert.throws(() => soloAction(s, "giveup", "", 5001));
+  soloAction(s, "again", "", 6000);
+  assert.notEqual(s.grid.answer, "PLANT");
+  soloAction(s, "guess", s.grid.answer, 7000);
+  assert.equal(s.stats.streak, 2);
+  soloAction(s, "again", "", 7500);
+  soloAction(s, "giveup", "", 8000);
+  assert.equal(publicSolo(s).grid.answer, s.grid.answer);
+  assert.equal(s.stats.streak, 0);
+  soloAction(s, "again", "", 9000);
+  s.grid.answer = "PLANT";
+  for (const word of guesses) soloAction(s, "guess", word, 10000);
+  assert.equal(s.grid.state, "exhausted");
+  assert.deepEqual(s.stats, { played: 4, wins: 2, streak: 0, best: 2 });
+});
