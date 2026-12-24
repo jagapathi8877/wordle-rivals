@@ -31,7 +31,9 @@ import { animals, leaders, rank, type Room, type Player } from "./model";
 import { Solo } from "./solo";
 import { Play } from "./play";
 const pages = import.meta.env.MODE === "pages";
-const socket = io(pages ? import.meta.env.VITE_GAME_SERVER : undefined, {
+const gameServer =
+  import.meta.env.VITE_GAME_SERVER || "https://wordle-rivals-8877.onrender.com";
+const socket = io(pages ? gameServer : undefined, {
   autoConnect: false,
   timeout: 65000,
 });

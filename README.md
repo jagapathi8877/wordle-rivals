@@ -4,7 +4,7 @@ Choose **Play Solo** for one five-letter word and six guesses, or play multiplay
 
 ## [Play on GitHub Pages](https://jagapathi8877.github.io/wordle-rivals/)
 
-The Pages build uses local browser storage for Solo. For multiplayer, keep the host tab open and share the invitation with a friend. PeerJS Cloud handles signaling and the browsers exchange moves over WebRTC. Restrictive networks may block connections. The host controls the clock and answers, so play with trusted friends. For server-managed rooms use the Node version below.
+Solo runs locally in the browser. For multiplayer, share the six-character code or invitation link. Both browsers connect to the same Render service via Socket.IO with HTTP polling available when WebSockets are blocked. The service controls turns, answers and scores. Supabase stores room snapshots in a private schema. Allow about a minute for the first connection after inactivity.
 
 Build the static site with `npm run build:pages`. Publish the contents of `pages-dist` to the root of the `gh-pages` branch.
 
@@ -35,7 +35,7 @@ The LAN server uses a separate local room database. Both players must join the s
 - One Node process serves the built React app and Socket.IO on the same origin. Keep one instance per database. The browser holds private drafts and a per-tab guest credential. The server owns the words and clock.
 - By default the local server writes SQLite snapshots to `.data/rivals.db`. LAN mode uses `.data/lan.db`. Keep these files private. Active sessions are temporary, not a permanent match history.
 - For a dedicated Supabase PostgreSQL database, provide its server-side connection string through `DATABASE_URL` in the process environment or a local `.env`. Use the database connection URI with TLS and a role allowed to create the private schema. The startup adapter creates `rivals_private.wordle_rivals_rooms`. Never include the URI in frontend variables. No hosted project is configured by default.
-- For hosted play use a single long-running Node service with WebSocket support, HTTPS, `HOST=0.0.0.0`, its assigned `PORT`, and persistent storage. Build with `npm ci && npm run build` and launch with `npm start`. No deployment is included.
+- Render runs a single instance on Node 24 with `npm ci --omit=dev` and `npm start`. Set `FRONTEND_ORIGIN` to the Pages origin, `NODE_EXTRA_CA_CERTS=server/supabase-ca.crt` and `DATABASE_URL` to a server-only session pooler URI with `sslmode=verify-full`. On Render the schema must already exist. The restricted login needs schema usage and table CRUD privileges only. Override the public backend URL with `VITE_GAME_SERVER` when building Pages for a different deployment.
 
 ## Development and checks
 
