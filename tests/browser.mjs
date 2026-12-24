@@ -61,9 +61,16 @@ try {
     const title = b.locator(".wordmark");
     assert.equal(await title.innerText(), "WORDLE RIVALS");
     assert.ok(await title.locator("span").isVisible());
-    assert.ok(await b.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.ok(
+      await b.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
   }
   await a.waitForTimeout(3200);
+  for (const key of ["KeyA", "KeyS", "KeyD"]) await a.keyboard.press(key);
+  assert.equal(await a.locator(".focusRow").textContent(), "ASD");
+  for (let i = 0; i < 3; i++) await a.keyboard.press("Backspace");
   // Draft in two different grids, with no server round-trip between switches.
   for (const [i, key] of [
     [0, "x"],

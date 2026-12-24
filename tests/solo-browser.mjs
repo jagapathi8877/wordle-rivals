@@ -31,6 +31,19 @@ try {
   await p.waitForTimeout(1200);
   assert.equal(await timer.innerText(), "00:00");
   assert.equal(await p.locator(".matrix .tile").count(), 30);
+  await p.evaluate(() => {
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (["KeyA", "KeyS", "KeyD"].includes(event.code))
+          event.stopPropagation();
+      },
+      true,
+    );
+  });
+  for (const key of ["KeyA", "KeyS", "KeyD"]) await p.keyboard.press(key);
+  assert.equal(await p.locator(".focusRow").textContent(), "ASD");
+  for (let i = 0; i < 3; i++) await p.keyboard.press("Backspace");
   await p.keyboard.type("zzzzz");
   await p.keyboard.press("Enter");
   await p.getByText("Word not in dictionary.").waitFor();

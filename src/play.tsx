@@ -1,3 +1,4 @@
+import { useGameKeys } from "./useGameKeys";
 import { useEffect, useRef, useState } from "react";
 import { Check, Flag } from "lucide-react";
 import { clues, openIndex, type Room, type Player } from "./model";
@@ -78,42 +79,21 @@ export function Play({
       if (word.length !== 5) return notice("Enter five letters.");
       send({ type: "guess", grid: selected, word, turn: r.turn });
     } else {
-      const text =
-        key === "Backspace" || key === "⌫"
-          ? word.slice(0, -1)
-          : (word + key.toUpperCase()).slice(0, 5);
-      draft((ds) => ds.map((d, i) => (i === selected ? text : d)));
+      draft((ds) =>
+        ds.map((d, i) => {
+          if (i !== selected) return d;
+          return key === "Backspace" || key === "⌫"
+            ? d.slice(0, -1)
+            : (d + key.toUpperCase()).slice(0, 5);
+        }),
+      );
     }
   }
-  useEffect(() => {
-    function press(e: KeyboardEvent) {
-      if (
-        e.metaKey ||
-        e.ctrlKey ||
-        e.altKey ||
-        blocked ||
-        confirm !== null ||
-        peek !== null ||
-        document.querySelector("[role=dialog]")
-      )
-        return;
-      if (
-        e.key === "Enter" &&
-        word.length !== 5 &&
-        e.target instanceof HTMLButtonElement &&
-        e.target.matches(":focus-visible") &&
-        !e.target.closest(".keyboard,.boards")
-      )
-        return;
-      if (/^[a-zA-Z]$/.test(e.key) || ["Enter", "Backspace"].includes(e.key)) {
-        e.preventDefault();
-        if (e.target instanceof HTMLButtonElement) e.target.blur();
-        type(e.key);
-      }
-    }
-    window.addEventListener("keydown", press);
-    return () => window.removeEventListener("keydown", press);
-  });
+  useGameKeys(
+    type,
+    word,
+    blocked || confirm !== null || peek !== null || countdown,
+  );
   const current = r.players.find((p) => p.id === r.active)!;
   const Reaction = reactions[reaction.index];
   return (

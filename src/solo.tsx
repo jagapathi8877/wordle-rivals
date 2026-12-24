@@ -1,3 +1,4 @@
+import { useGameKeys } from "./useGameKeys";
 import { useEffect, useRef, useState } from "react";
 import {
   BookOpen,
@@ -91,38 +92,11 @@ export function Solo({ prefs, blocked, home, notice }: Props) {
     else if (/^[a-z]$/i.test(k))
       draft((w) => (w + k.toUpperCase()).slice(0, 5));
   }
-  useEffect(() => {
-    function press(e: KeyboardEvent) {
-      if (
-        e.altKey ||
-        e.ctrlKey ||
-        e.metaKey ||
-        blocked ||
-        panel ||
-        state?.ended
-      )
-        return;
-      if (
-        e.key === "Enter" &&
-        word.length !== 5 &&
-        e.target instanceof HTMLButtonElement &&
-        e.target.matches(":focus-visible") &&
-        !e.target.closest(".keyboard")
-      )
-        return;
-      if (
-        /^[a-z]$/i.test(e.key) ||
-        e.key === "Enter" ||
-        e.key === "Backspace"
-      ) {
-        e.preventDefault();
-        if (e.target instanceof HTMLButtonElement) e.target.blur();
-        type(e.key);
-      }
-    }
-    window.addEventListener("keydown", press);
-    return () => window.removeEventListener("keydown", press);
-  });
+  useGameKeys(
+    type,
+    word,
+    blocked || !!panel || !state || !!state.ended || failed,
+  );
   if (failed)
     return (
       <section className="stack">
