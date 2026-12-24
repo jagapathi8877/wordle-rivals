@@ -39,6 +39,14 @@ try {
   await snap(a, "create");
   await click(a, "Create room");
   await a.waitForURL("**/room/*");
+  assert.equal(await a.locator(".inviteQR").count(), 0);
+  await click(a, "Show QR");
+  const dialog = a.getByRole("dialog", { name: "Scan to join" });
+  await dialog.waitFor();
+  assert.ok(!(await dialog.innerText()).includes("http"));
+  assert.ok((await dialog.locator(".inviteQR").boundingBox()).width >= 400);
+  await a.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
   await b.goto(a.url());
   await b.locator("input").last().fill("Durga");
   await snap(b, "join");

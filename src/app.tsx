@@ -109,6 +109,13 @@ export type Send = (
   a: Record<string, unknown>,
   ok?: (res: any) => void,
 ) => void;
+function Wordmark() {
+  return (
+    <strong className="wordmark">
+      WORDLE R<em>I</em>VALS
+    </strong>
+  );
+}
 export function Modal({
   title,
   children,
@@ -402,8 +409,7 @@ function Lobby({
       </div>
       {qr && (
         <Modal title="Scan to join" close={() => setQR(false)}>
-          <QRCodeSVG value={url} size={208} marginSize={3} />
-          <small>{url}</small>
+          <QRCodeSVG className="inviteQR" value={url} size={440} marginSize={4} level="M" />
         </Modal>
       )}
       <div className={"line friends " + (ready ? "cheer" : "")}>
@@ -702,7 +708,7 @@ export default function App() {
                 <b>W</b>
                 <b>R</b>
               </span>{" "}
-              WORDLE RIVALS
+              <Wordmark />
             </div>
           </>
         )}
@@ -762,7 +768,7 @@ export default function App() {
               </span>
             )}
           </button>
-          <h1>WORDLE RIVALS</h1>
+          <h1><Wordmark /></h1>
           <p>Play solo or challenge a friend.</p>
           <Btn
             primary
