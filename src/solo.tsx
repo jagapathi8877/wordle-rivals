@@ -9,6 +9,7 @@ import {
 import { Pet, Btn, Modal, tone, type Prefs } from "./app";
 import type { SoloState } from "./model";
 import { Rows, Keyboard } from "./tiles";
+import { useSoloClock } from "./soloClock";
 
 function identity() {
   if (!localStorage.soloKey)
@@ -35,9 +36,8 @@ export function Solo({ prefs, blocked, home, notice }: Props) {
     [word, draft] = useState(""),
     [panel, show] = useState(""),
     [failed, fail] = useState(false);
-  const [clock, tick] = useState(Date.now);
-  const offset = useRef(0),
-    busy = useRef(false);
+  const clock = useSoloClock(state, !!word, blocked || !!panel || failed);
+  const busy = useRef(false);
   async function request(type: string) {
     if (busy.current) return;
     busy.current = true;
@@ -65,10 +65,8 @@ export function Solo({ prefs, blocked, home, notice }: Props) {
         return;
       }
       const next: SoloState = data.state;
-      offset.current = data.now - Date.now();
       if (next.version !== state?.version) draft("");
       set(next);
-      tick(Date.now());
       fail(false);
       show(next.ended ? "result" : "");
       if (prefs.sound && type === "guess")
@@ -83,11 +81,6 @@ export function Solo({ prefs, blocked, home, notice }: Props) {
   useEffect(() => {
     void request("resume");
   }, []);
-  useEffect(() => {
-    if (!state || state.ended) return;
-    const t = setInterval(() => tick(Date.now()), 500);
-    return () => clearInterval(t);
-  }, [state?.ended, state?.started]);
   function type(k: string) {
     if (!state || state.ended || blocked || panel || busy.current || failed)
       return;
@@ -112,7 +105,8 @@ export function Solo({ prefs, blocked, home, notice }: Props) {
       if (
         e.key === "Enter" &&
         e.target instanceof HTMLButtonElement &&
-        e.target.matches(":focus-visible")
+        e.target.matches(":focus-visible") &&
+        !e.target.closest(".keyboard")
       )
         return;
       if (
@@ -121,6 +115,7 @@ export function Solo({ prefs, blocked, home, notice }: Props) {
         e.key === "Backspace"
       ) {
         e.preventDefault();
+        if (e.target instanceof HTMLButtonElement) e.target.blur();
         type(e.key);
       }
     }
@@ -144,7 +139,7 @@ export function Solo({ prefs, blocked, home, notice }: Props) {
       </p>
     );
   const { grid, stats, ended } = state;
-  const time = elapsed((ended || clock + offset.current) - state.started);
+  const time = elapsed(clock);
   const title =
     grid.state === "solved"
       ? "You solved it!"

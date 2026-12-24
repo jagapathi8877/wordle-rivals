@@ -106,6 +106,7 @@ export function Play({
         return;
       if (/^[a-zA-Z]$/.test(e.key) || ["Enter", "Backspace"].includes(e.key)) {
         e.preventDefault();
+        if (e.target instanceof HTMLButtonElement) e.target.blur();
         type(e.key);
       }
     }

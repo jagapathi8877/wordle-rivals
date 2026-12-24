@@ -112,6 +112,7 @@ try {
     )
       continue;
     await p.locator(".board").nth(i).click();
+    if (i === 0) await click(p, "Switch theme");
     await p.keyboard.type(w);
     await p.keyboard.press("Enter");
     await q.waitForFunction(() =>

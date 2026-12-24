@@ -98,7 +98,10 @@ export function Btn({
       title={title}
       aria-label={title}
       disabled={disabled}
-      onClick={onClick}
+      onClick={(event) => {
+        if (event.detail > 0) event.currentTarget.blur();
+        onClick?.();
+      }}
       className={"clay " + (primary ? "hot " : "") + className}
     >
       {children}

@@ -27,17 +27,39 @@ try {
   await theme("dark");
   await click("Play Solo");
   await p.locator(".solo .matrix").waitFor();
+  const timer = p.locator(".soloStatus > span").last();
+  await p.waitForTimeout(1200);
+  assert.equal(await timer.innerText(), "00:00");
   assert.equal(await p.locator(".matrix .tile").count(), 30);
   await p.keyboard.type("zzzzz");
   await p.keyboard.press("Enter");
   await p.getByText("Word not in dictionary.").waitFor();
   for (let i = 0; i < 5; i++) await p.keyboard.press("Backspace");
-  for (const c of "QUICK") await click(c);
+  for (const c of "QUILT") await click(c);
   await click("Enter");
   await p.getByText(/Attempts.*1\/6/).waitFor();
+  await click("Switch theme");
+  await theme("light");
   await p.keyboard.type("jumpy");
   await p.keyboard.press("Enter");
   await p.getByText(/Attempts.*2\/6/).waitFor();
+  await theme("light");
+  await click("Settings");
+  await p.locator(".themes button").nth(2).click();
+  await click("Done");
+  await theme("dark");
+  await p.waitForTimeout(1400);
+  const seconds = async () =>
+    (await timer.innerText())
+      .split(":")
+      .reduce((n, s) => n * 60 + Number(s), 0);
+  const before = await seconds();
+  assert.ok(before > 0);
+  await click("Back");
+  await p.clock.setFixedTime(new Date(Date.now() + 7200000));
+  await click("Play Solo");
+  await p.getByText(/Attempts.*2\/6/).waitFor();
+  assert.ok(Math.abs((await seconds()) - before) <= 1);
   await snap("solo-dark", 1366, 768);
   await p.emulateMedia({ colorScheme: "light" });
   await theme("light");
@@ -61,6 +83,7 @@ try {
     .getByRole("button", { name: "Play again" })
     .click();
   await p.getByText(/Attempts.*0\/6/).waitFor();
+  assert.equal(await timer.innerText(), "00:00");
   await click("Statistics");
   await p.getByText("Solo statistics").waitFor();
   await click("Done");
