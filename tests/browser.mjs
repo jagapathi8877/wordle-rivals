@@ -56,6 +56,13 @@ try {
   await click(a, "Start match");
   await a.locator(".boards").waitFor();
   await b.locator(".boards").waitFor();
+  for (const width of [320, 360, 375, 390]) {
+    await b.setViewportSize({ width, height: 844 });
+    const title = b.locator(".wordmark");
+    assert.equal(await title.innerText(), "WORDLE RIVALS");
+    assert.ok(await title.locator("span").isVisible());
+    assert.ok(await b.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
   await a.waitForTimeout(3200);
   // Draft in two different grids, with no server round-trip between switches.
   for (const [i, key] of [

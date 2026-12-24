@@ -143,11 +143,11 @@ header {
 .wordmark {
   white-space: nowrap;
   font-kerning: none;
-  letter-spacing: 0.012em;
+  letter-spacing: 0.06em;
+  word-spacing: 0.06em;
 }
-.wordmark em {
-  font-style: normal;
-  padding-inline-end: 0.055em;
+.wordmark span {
+  padding-inline: 0.035em 0.02em;
 }
 .brand:after,
 .hero h1:after {
@@ -1397,7 +1397,7 @@ sup {
   }
 }
 @media (max-width: 360px) {
-  .game .brand span {
+  .game .brand > span {
     display: none;
   }
   .game .score {

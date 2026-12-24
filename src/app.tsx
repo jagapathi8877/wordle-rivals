@@ -112,7 +112,7 @@ export type Send = (
 function Wordmark() {
   return (
     <strong className="wordmark">
-      WORDLE R<em>I</em>VALS
+      WORDLE R<span>I</span>VALS
     </strong>
   );
 }
