@@ -11,13 +11,18 @@ import { newSolo, soloAction, publicSolo } from "./solo.ts";
 import type { Room } from "../src/model.ts";
 const app = express(),
   http = createServer(app);
+const site = process.env.FRONTEND_ORIGIN;
+if (process.env.RENDER && (!site || !process.env.DATABASE_URL))
+  throw new Error("Render requires FRONTEND_ORIGIN and DATABASE_URL.");
 const io = new Server(http, {
+  cors: site ? { origin: site, methods: ["GET", "POST"] } : undefined,
   maxHttpBufferSize: 4096,
   allowRequest: (req, cb) => {
     const origin = req.headers.origin;
     cb(
       null,
       !origin ||
+        origin === site ||
         origin === "http://" + req.headers.host ||
         origin === "https://" + req.headers.host,
     );
@@ -59,7 +64,11 @@ app.post("/api/solo", express.json({ limit: "1kb" }), (req, res) => {
     }
   });
 });
-if (prod) {
+if (process.env.RENDER) {
+  app.get("/", (_req, res) =>
+    res.redirect("https://jagapathi8877.github.io/wordle-rivals/"),
+  );
+} else if (prod) {
   app.use(express.static(resolve("dist")));
   app.get("/room/:code", (_, res) => res.sendFile(resolve("dist/index.html")));
 } else {
@@ -75,20 +84,24 @@ if (prod) {
 }
 const lan = process.argv.includes("--lan");
 const port = Number(process.env.PORT || (lan ? 5174 : 5173));
-http.listen(port, lan ? "0.0.0.0" : process.env.HOST || "127.0.0.1", () => {
-  console.log("WORDLE RIVALS http://127.0.0.1:" + port);
-  if (lan)
-    for (const entry of Object.values(networkInterfaces()).flat())
-      if (
-        entry &&
-        entry.family === "IPv4" &&
-        !entry.internal &&
-        !entry.address.startsWith("169.254.")
-      )
-        console.log(
-          "Open on your network: http://" + entry.address + ":" + port,
-        );
-});
+http.listen(
+  port,
+  lan || process.env.RENDER ? "0.0.0.0" : process.env.HOST || "127.0.0.1",
+  () => {
+    console.log("WORDLE RIVALS http://127.0.0.1:" + port);
+    if (lan)
+      for (const entry of Object.values(networkInterfaces()).flat())
+        if (
+          entry &&
+          entry.family === "IPv4" &&
+          !entry.internal &&
+          !entry.address.startsWith("169.254.")
+        )
+          console.log(
+            "Open on your network: http://" + entry.address + ":" + port,
+          );
+  },
+);
 function issueCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let c;

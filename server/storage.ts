@@ -10,7 +10,12 @@ export type RecordData = {
   actions?: string[];
 };
 const url = process.env.DATABASE_URL;
-const pg = url ? new Pool({ connectionString: url, max: 3 }) : null;
+const pg = url
+  ? new Pool({ connectionString: url, max: 3, connectionTimeoutMillis: 10000 })
+  : null;
+pg?.on("error", (err) =>
+  console.error("Idle database connection lost", err.name),
+);
 const db = pg
   ? null
   : (mkdirSync(".data", { recursive: true }),
@@ -21,7 +26,7 @@ const db = pg
 const schema =
   "CREATE TABLE IF NOT EXISTS wordle_rivals_rooms (code text primary key, state text not null)";
 export async function load() {
-  if (pg) {
+  if (pg && !process.env.RENDER) {
     await pg.query("CREATE SCHEMA IF NOT EXISTS rivals_private");
     await pg.query(
       schema.replace(
@@ -29,19 +34,19 @@ export async function load() {
         "rivals_private.wordle_rivals_rooms",
       ),
     );
-  } else db!.exec(schema);
+  } else if (db) db.exec(schema);
   const soloSchema = schema.replace(
     "wordle_rivals_rooms",
     "wordle_rivals_solo",
   );
-  if (pg)
+  if (pg && !process.env.RENDER)
     await pg.query(
       soloSchema.replace(
         "wordle_rivals_solo",
         "rivals_private.wordle_rivals_solo",
       ),
     );
-  else db!.exec(soloSchema);
+  else if (db) db.exec(soloSchema);
   const rows = pg
     ? (await pg.query("SELECT state FROM rivals_private.wordle_rivals_rooms"))
         .rows

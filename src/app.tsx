@@ -31,9 +31,10 @@ import { animals, leaders, rank, type Room, type Player } from "./model";
 import { Solo } from "./solo";
 import { Play } from "./play";
 const pages = import.meta.env.MODE === "pages";
-const socket = pages
-  ? ((await import("./pages")).transport as unknown as ReturnType<typeof io>)
-  : io({ autoConnect: false });
+const socket = io(pages ? import.meta.env.VITE_GAME_SERVER : undefined, {
+  autoConnect: false,
+  timeout: 65000,
+});
 const base = import.meta.env.BASE_URL;
 const roomLink = base + (pages ? "#/room/" : "room/");
 let invite: string | undefined = (pages ? location.hash : location.pathname)
@@ -233,13 +234,21 @@ function Options({
     </Modal>
   );
 }
-function Access({ join, send }: { join: boolean; send: Send }) {
+function Access({
+  join,
+  send,
+  connected,
+}: {
+  join: boolean;
+  send: Send;
+  connected: boolean;
+}) {
   const [name, setName] = useState(localStorage.nickname || ""),
     [pet, setPet] = useState(join ? 4 : 0),
     [code, setCode] = useState(invite || ""),
     [busy, setBusy] = useState(false);
   function submit() {
-    if (busy) return;
+    if (busy || !connected) return;
     setBusy(true);
     setTimeout(() => setBusy(false), 1000);
     localStorage.nickname = name.trim();
@@ -326,7 +335,9 @@ function Access({ join, send }: { join: boolean; send: Send }) {
       )}
       <Btn
         primary
-        disabled={busy || !name.trim() || (join && code.length !== 6)}
+        disabled={
+          !connected || busy || !name.trim() || (join && code.length !== 6)
+        }
       >
         {join ? "Join" : "Create"} room
       </Btn>
@@ -412,7 +423,13 @@ function Lobby({
       </div>
       {qr && (
         <Modal title="Scan to join" close={() => setQR(false)}>
-          <QRCodeSVG className="inviteQR" value={url} size={440} marginSize={4} level="M" />
+          <QRCodeSVG
+            className="inviteQR"
+            value={url}
+            size={440}
+            marginSize={4}
+            level="M"
+          />
         </Modal>
       )}
       <div className={"line friends " + (ready ? "cheer" : "")}>
@@ -641,12 +658,16 @@ export default function App() {
     socket.on("reaction", (id: string, index: number) =>
       react({ id, index, stamp: Date.now() }),
     );
-    socket.connect();
     return () => {
       socket.removeAllListeners();
       socket.disconnect();
     };
   }, []);
+  const multiplayer = !!r || page === "join" || page === "create";
+  useEffect(() => {
+    if (multiplayer || sessionStorage.seat) socket.connect();
+    else socket.disconnect();
+  }, [multiplayer]);
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     document.documentElement.dataset.motion = prefs.reduce
@@ -771,7 +792,9 @@ export default function App() {
               </span>
             )}
           </button>
-          <h1><Wordmark /></h1>
+          <h1>
+            <Wordmark />
+          </h1>
           <p>Play solo or challenge a friend.</p>
           <Btn
             primary
@@ -800,7 +823,7 @@ export default function App() {
       ) : solo ? (
         <Solo prefs={prefs} blocked={!!panel} home={reset} notice={notice} />
       ) : !r || !me ? (
-        <Access join={page === "join"} send={send} />
+        <Access join={page === "join"} send={send} connected={connected} />
       ) : r.phase === "lobby" ? (
         <Lobby {...{ r, me, leave, send, notice }} />
       ) : r.phase === "playing" ? (
@@ -834,9 +857,12 @@ export default function App() {
           <LogOut /> Leave room
         </button>
       )}
-      {(msg || !connected) && (
+      {(msg || (multiplayer && !connected)) && (
         <div role="status" className="toast">
-          {connected ? msg : "Connecting…"}
+          {msg ||
+            (r
+              ? "Reconnecting…"
+              : "Connecting to multiplayer… This can take a minute.")}
         </div>
       )}
     </main>
