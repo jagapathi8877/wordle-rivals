@@ -41,6 +41,10 @@ try {
   await click("Switch theme");
   await theme("light");
   await p.keyboard.type("jumpy");
+  // Reproduce a browser restoring keyboard focus to the theme control.
+  const toggle = p.getByRole("button", { name: "Switch theme" });
+  await toggle.focus();
+  assert.ok(await toggle.evaluate((el) => el.matches(":focus-visible")));
   await p.keyboard.press("Enter");
   await p.getByText(/Attempts.*2\/6/).waitFor();
   await theme("light");

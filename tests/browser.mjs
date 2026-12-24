@@ -114,10 +114,13 @@ try {
     await p.locator(".board").nth(i).click();
     if (i === 0) await click(p, "Switch theme");
     await p.keyboard.type(w);
+    const theme = await p.locator("html").getAttribute("data-theme");
+    if (i === 0) await p.getByRole("button", { name: "Switch theme" }).focus();
     await p.keyboard.press("Enter");
     await q.waitForFunction(() =>
       document.querySelector(".timer")?.innerText.includes("Your turn"),
     );
+    assert.equal(await p.locator("html").getAttribute("data-theme"), theme);
     [p, q] = [q, p];
   }
   await a.locator(".board").nth(1).click();

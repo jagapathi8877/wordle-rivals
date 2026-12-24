@@ -104,6 +104,7 @@ export function Solo({ prefs, blocked, home, notice }: Props) {
         return;
       if (
         e.key === "Enter" &&
+        word.length !== 5 &&
         e.target instanceof HTMLButtonElement &&
         e.target.matches(":focus-visible") &&
         !e.target.closest(".keyboard")
