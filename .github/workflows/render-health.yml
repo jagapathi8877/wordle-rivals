@@ -2,8 +2,8 @@ name: Wordle Rivals backend health
 
 on:
   schedule:
-    # Space checks 15 minutes apart, away from the top of the hour.
-    - cron: "7,22,37,52 * * * *"
+    # Space checks 10 minutes apart, away from the top of the hour.
+    - cron: "7,17,27,37,47,57 * * * *"
   workflow_dispatch:
 
 permissions: {}
