@@ -1,0 +1,22 @@
+name: Wordle Rivals backend health
+
+on:
+  schedule:
+    # Space checks 15 minutes apart, away from the top of the hour.
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify Render responds with a healthy status
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --connect-timeout 15 --max-time 120 \
+            https://wordle-rivals-8877.onrender.com/health |
+            jq -e '.ok == true'
